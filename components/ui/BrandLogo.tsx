@@ -1,26 +1,33 @@
 import Image from 'next/image';
 
 /**
- * TODO: the brand files are not in the repo yet. Once they are in public/brand/
- * (horizontal positive/negative SVG), set LOGO_READY = true and check the
- * width/height ratio below. Until then a plain text wordmark stands in.
+ * Brand logo for the dark header/footer.
+ *
+ * Client files (positive: black + red, for light backgrounds): public/logo-h.svg
+ * (horizontal) and public/logo.svg (vertical). The *-negativa.svg files used
+ * here are derived from them: black -> #F2F2F2, red kept, and in the
+ * horizontal one the "COYOT FILMS" <text> converted to paths (Inkscape) so it
+ * does not depend on the Chakra Petch font being installed.
+ * TODO: replace them with the official negative files when the client has them.
  * Never use the old circular seal, the gold lettering or "Film's".
  */
-const LOGO_READY = false;
-const LOGO = {
-  negative: '/brand/coyot-films-logo-horizontal-negativa.svg',
-  positive: '/brand/coyot-films-logo-horizontal-positiva.svg',
-  width: 180,
-  height: 40,
+const LOGOS = {
+  // viewBox 239.87 × 37.04
+  horizontal: { src: '/logo-h-negativa.svg', width: 907, height: 140, className: 'h-7 w-auto sm:h-8' },
+  // viewBox 95.64 × 75.39
+  vertical: { src: '/logo-negativa.svg', width: 361, height: 285, className: 'h-24 w-auto' },
 };
 
-export function BrandLogo({ tone = 'negative', className = '' }: { tone?: 'negative' | 'positive'; className?: string }) {
-  if (LOGO_READY) {
-    return <Image src={LOGO[tone]} alt="Coyot Films" width={LOGO.width} height={LOGO.height} className={className} />;
-  }
+export function BrandLogo({ variant = 'horizontal', className = '' }: { variant?: keyof typeof LOGOS; className?: string }) {
+  const logo = LOGOS[variant];
   return (
-    <span className={`whitespace-nowrap font-display text-xl font-bold uppercase leading-none tracking-[0.08em] ${className}`}>
-      Coyot <span className="font-medium tracking-[0.2em]">Films</span>
-    </span>
+    <Image
+      src={logo.src}
+      alt="Coyot Films"
+      width={logo.width}
+      height={logo.height}
+      unoptimized
+      className={`${logo.className} ${className}`}
+    />
   );
 }

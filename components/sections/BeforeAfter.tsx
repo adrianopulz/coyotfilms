@@ -9,7 +9,7 @@ import { ui } from '@/data/ui';
 export function BeforeAfter({ before, after }: { before: Img; after: Img }) {
   const [pos, setPos] = useState(50);
   return (
-    <div className="chamfer relative aspect-[4/3] w-full overflow-hidden bg-coyot-graphite">
+    <div className="chamfer relative aspect-[4/5] w-full overflow-hidden bg-coyot-graphite">
       <Image src={after.src} alt={after.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
         <Image src={before.src} alt={before.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />

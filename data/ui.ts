@@ -9,7 +9,6 @@ export const ui = {
   closeMenu: 'Cerrar menú',
   homeLink: 'Coyot Films, inicio',
   whatsappHeader: 'Cotizar por WhatsApp',
-  whatsappHeaderShort: 'WhatsApp',
   whatsappFloating: 'Escribinos por WhatsApp',
   newTab: '(se abre en una pestaña nueva)',
   consult: 'Consultar',

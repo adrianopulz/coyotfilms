@@ -10,7 +10,7 @@ import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, DEFAULT_TITLE, LOCALE, siteJsonL
 import { waLink } from '@/lib/whatsapp';
 import './globals.css';
 
-// Titles: Chakra Petch (TODO: the real wordmark font, if licensed for web).
+// Titles: Chakra Petch, the wordmark's own font (see public/logo-h.svg).
 // Only the title font is preloaded (brief §5).
 const display = Chakra_Petch({
   subsets: ['latin'],

@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Image from 'next/image';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { Work } from '@/data/content';
 import { ui } from '@/data/ui';
 import { BeforeAfter } from './BeforeAfter';
@@ -12,7 +12,7 @@ import { BeforeAfter } from './BeforeAfter';
  * focus return come from the browser. Arrow keys move between photos.
  * Before/after pairs stay inline as a slider (no lightbox).
  */
-export function Gallery({ items }: { items: Work[] }) {
+export function Gallery({ items, placeholders }: { items: Work[]; placeholders?: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   const photos = items.filter((w) => !w.before);
@@ -55,7 +55,7 @@ export function Gallery({ items }: { items: Work[] }) {
                   type="button"
                   onClick={() => open(i)}
                   aria-label={ui.worksOpen(caption || w.image.alt)}
-                  className="chamfer group relative block aspect-[4/3] w-full overflow-hidden bg-coyot-graphite"
+                  className="chamfer group relative block aspect-[4/5] w-full overflow-hidden bg-coyot-graphite"
                 >
                   <Image
                     src={w.image.src}
@@ -70,6 +70,7 @@ export function Gallery({ items }: { items: Work[] }) {
             </li>
           );
         })}
+        {placeholders}
       </ul>
 
       <dialog
@@ -81,7 +82,7 @@ export function Gallery({ items }: { items: Work[] }) {
       >
         {current && (
           <figure className="flex w-[min(92vw,1100px)] flex-col">
-            <div className="relative aspect-[4/3] w-full">
+            <div className="relative h-[78vh] w-full">
               <Image src={current.image.src} alt={current.image.alt} fill sizes="92vw" className="object-contain" />
             </div>
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm">

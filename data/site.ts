@@ -27,19 +27,18 @@ export const site = {
   /** TODO: coordinates (JSON-LD `geo`). */
   geo: null as { lat: number; lng: number } | null,
   social: {
-    /** TODO */
+    /** The store has no Facebook page. */
     facebook: null as string | null,
-    /** TODO */
-    instagram: null as string | null,
+    instagram: 'https://www.instagram.com/coyot_films_polarizado_y_plote/' as string | null,
   },
-  /** TODO: opening hours as shown on the page; a TODO marker is shown while null. */
-  hours: null as string | null,
-  /** TODO: Schema.org openingHours, e.g. ["Mo-Fr 08:00-18:00", "Sa 08:00-12:00"]. */
+  /** Opening hours as shown on the page. TODO: confirm days (the shop sign shows
+   *  Mon–Fri 08:00–11:30 / 13:00–18:00 and Sat 08:00–13:00). */
+  hours: '8:00 a 18:00' as string | null,
+  /** TODO (needs the days): Schema.org openingHours, e.g. ["Mo-Fr 08:00-18:00"]. */
   openingHours: [] as string[],
-  /** TODO: years in business ("+X años en el mercado"). */
-  yearsInBusiness: null as number | null,
-  /** TODO: warranty text (e.g. "Garantía de X años en polarizado"). */
-  warranty: null as string | null,
+  /** "+X años en el mercado". */
+  yearsInBusiness: 5 as number | null,
+  warranty: '3 meses de garantía por defectos de fabricación' as string | null,
 
   seo: {
     /** Home <title>, 50–60 chars, brand included. */

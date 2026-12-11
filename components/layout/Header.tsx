@@ -75,12 +75,11 @@ export function Header({ whatsappHref }: { whatsappHref: string }) {
             href={whatsappHref}
             location="header"
             label={ui.whatsappHeader}
-            className={buttonClass('primary', 'min-h-11 [&>span]:px-4 sm:[&>span]:px-5')}
+            className={buttonClass('primary', 'min-h-11 [&>span]:px-3.5 sm:[&>span]:px-5')}
           >
             <span className="chamfer-sm flex flex-1 items-center justify-center gap-2 py-2.5">
               <WhatsAppIcon className="size-5" />
               <span className="hidden sm:inline">{ui.whatsappHeader}</span>
-              <span className="sm:hidden">{ui.whatsappHeaderShort}</span>
             </span>
           </WhatsAppLink>
           <button

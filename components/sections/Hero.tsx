@@ -34,17 +34,28 @@ export function Hero({
       {images.length > 0 && (
         <div className="absolute inset-0 -z-20">
           <HeroSlides images={images} sizes="100vw" />
-          {/* 55% black overlay keeps the text AA over any photo. */}
-          <div className="absolute inset-0 bg-coyot-black/55" />
+          {/* Black overlay (65%, heavier on the text side) keeps the text AA even over a yellow car. */}
+          <div className="absolute inset-0 bg-coyot-black/65" />
+          <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-coyot-black/60 to-transparent md:w-2/3" />
         </div>
       )}
 
       {/* Graphic: octagon outline (echo of the symbol) + one red vinyl stripe.
           TODO: swap the octagon for the real symbol (public/brand/) at low opacity. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="chamfer-oct absolute -right-24 top-1/2 size-[34rem] -translate-y-1/2 bg-coyot-white/[0.04] md:right-[6%] md:size-[40rem]">
-          <div className="chamfer-oct absolute inset-10 bg-coyot-graphite" />
-        </div>
+        <svg
+          viewBox="0 0 100 100"
+          className="absolute -right-24 top-1/2 size-[34rem] -translate-y-1/2 text-coyot-white/[0.06] md:right-[6%] md:size-[40rem]"
+        >
+          <polygon
+            points="28,2 72,2 98,28 98,72 72,98 28,98 2,72 2,28"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
+            vectorEffect="non-scaling-stroke"
+            style={{ strokeWidth: '2.5rem' }}
+          />
+        </svg>
         <div className="absolute -right-10 bottom-12 h-3 w-[55%] -skew-x-[15deg] bg-coyot-red md:bottom-36" />
       </div>
 

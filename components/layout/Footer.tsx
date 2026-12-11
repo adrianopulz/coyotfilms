@@ -26,7 +26,7 @@ export function Footer({ contact }: { contact: Contact }) {
       <Container>
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_1fr]">
           <div className="text-coyot-white">
-            <BrandLogo />
+            <BrandLogo variant="vertical" />
             <p className="mt-4 max-w-xs text-coyot-gray">{site.tagline} en Encarnación.</p>
           </div>
           <address className="space-y-2 not-italic">

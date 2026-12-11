@@ -53,8 +53,12 @@ export const hero: HeroContent = {
   subtitle: 'Polarizado y envelopamiento automotivo en Encarnación. Precisión en cada corte.',
   primaryLabel: 'Pedir presupuesto por WhatsApp',
   secondaryLabel: 'Ver trabajos',
-  // TODO: best real photo of a finished job (TuPanel `hero.images`).
-  images: [],
+  images: [
+    {
+      src: '/trabajos/bmw-amarillo-calle.jpg',
+      alt: 'BMW Serie 4 Cabrio con envelopamiento amarillo brillo, frente al local de Coyot Films en Encarnación',
+    },
+  ],
 };
 
 export const services: Section<Service> = {
@@ -92,15 +96,50 @@ export const benefits: Section<Benefit> = {
     { title: 'Protección UV', icon: 'shield-check' },
     { title: 'Menos calor', icon: 'thermometer' },
     { title: 'Privacidad', icon: 'eye-off' },
-    { title: 'Garantía', icon: 'badge-check', todo: 'Plazo a confirmar' },
+    { title: 'Garantía', icon: 'badge-check' },
   ],
 };
 
 export const works: Section<Work> = {
   heading: 'Trabajos',
   intro: 'Algunos autos que pasaron por el taller.',
-  // TODO: at least 6 real photos (TuPanel `cards` variation `works`).
-  items: [],
+  // Photos cropped so the old logo (circular seal / "Film's" lettering) on the
+  // shop wall never shows. TODO: confirm car models and services.
+  items: [
+    {
+      title: 'BMW Serie 4 Cabrio',
+      service: 'Antes del envelopamiento',
+      image: { src: '/trabajos/bmw-antes.jpg', alt: 'BMW Serie 4 Cabrio negro en el taller, antes del envelopamiento' },
+    },
+    {
+      title: 'BMW Serie 4 Cabrio',
+      service: 'Envelopamiento en proceso',
+      image: { src: '/trabajos/bmw-proceso.jpg', alt: 'Aplicación de vinil amarillo sobre un BMW Serie 4 Cabrio negro' },
+    },
+    {
+      title: 'BMW Serie 4 Cabrio',
+      service: 'Envelopamiento amarillo brillo',
+      image: { src: '/trabajos/bmw-amarillo.jpg', alt: 'BMW Serie 4 Cabrio con envelopamiento amarillo brillo terminado' },
+    },
+    {
+      title: 'Toyota Voxy',
+      service: 'Polarizado',
+      image: { src: '/trabajos/toyota-voxy.jpg', alt: 'Toyota Voxy blanca con vidrios polarizados en el taller' },
+    },
+    {
+      title: 'BMW Serie 4 Cabrio',
+      service: 'Envelopamiento terminado',
+      image: {
+        src: '/trabajos/bmw-amarillo-calle.jpg',
+        alt: 'BMW Serie 4 Cabrio amarillo brillo estacionado en la calle después del envelopamiento',
+      },
+    },
+    {
+      title: 'Nissan Tiida',
+      service: 'Polarizado',
+      image: { src: '/trabajos/nissan-tiida.jpg', alt: 'Nissan Tiida azul con vidrios polarizados en el taller' },
+    },
+  ],
 };
 
 export const steps: Section<Step> = {
@@ -124,8 +163,7 @@ export const faqs: Section<Faq> = {
     },
     {
       question: '¿El trabajo tiene garantía?',
-      answer: 'Sí. El plazo depende del servicio y del material; te lo detallamos al pasarte el presupuesto.',
-      draft: true,
+      answer: 'Sí. Tenés 3 meses de garantía por defectos de fabricación.',
     },
     {
       question: '¿Qué cuidados tengo que tener después del polarizado?',
