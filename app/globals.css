@@ -1,26 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans-brand), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* Brand tokens. Check WCAG AA (4.5:1) for every text/background pair used:
+     -strong / -stronger are the button fills that take white text. A light
+     brand colour (green, light blue, yellow) gets black text instead. */
+  --color-brand: #0a84ff;
+  --color-brand-strong: #0a6fd8;
+  --color-brand-stronger: #075ab0;
+
+  --color-ink: #000000;
+  --color-line: #2a2a2a;
+  --color-muted: #a3a3a3;
+}
+
+@layer base {
+  /* Tailwind v4 removed the default pointer cursor on buttons. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@theme {
+  /* Used by HeroSlides */
+  --animate-ken-burns: ken-burns 18s ease-in-out infinite alternate;
+
+  @keyframes ken-burns {
+    from {
+      transform: scale(1.02) translateX(0);
+    }
+    to {
+      transform: scale(1.1) translateX(-2%);
+    }
+  }
 }
