@@ -1,31 +1,141 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-sans-brand), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-chakra), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
 @theme {
-  /* Brand tokens. Check WCAG AA (4.5:1) for every text/background pair used:
-     -strong / -stronger are the button fills that take white text. A light
-     brand colour (green, light blue, yellow) gets black text instead. */
-  --color-brand: #0a84ff;
-  --color-brand-strong: #0a6fd8;
-  --color-brand-stronger: #075ab0;
+  /* Coyot Films brand tokens (brief §2). Contrast checked (WCAG):
+     white #F2F2F2 on black 16.7 / on graphite 14.9 · gray on black 6.7 / on
+     graphite 5.9 · gray-dark on white 4.55 · #FFFFFF on red 4.58.
+     Red as text is only for large titles (4.09:1 on black = AA large only);
+     small labels keep the theme colour and use a red bar instead.
+     No gold, no colour gradients, no glow. */
+  --color-coyot-black: #121212;
+  --color-coyot-graphite: #1e1e1e;
+  --color-coyot-white: #f2f2f2;
+  --color-coyot-gray: #9a9a9a;
+  --color-coyot-gray-dark: #6e6e6e;
+  --color-coyot-red: #e3262e;
+  /* Hover/pressed state of red buttons (white text 5.7:1). */
+  --color-coyot-red-strong: #c81e25;
 
-  --color-ink: #000000;
-  --color-line: #2a2a2a;
-  --color-muted: #a3a3a3;
+  /* Template aliases (docs/architecture.md). */
+  --color-brand: var(--color-coyot-red);
+  --color-brand-strong: var(--color-coyot-red-strong);
+  --color-ink: var(--color-coyot-black);
+  --color-line: #2e2e2e;
+  --color-muted: var(--color-coyot-gray);
+}
+
+:root {
+  /* Plain custom properties with the names from the brief. */
+  --coyot-black: var(--color-coyot-black);
+  --coyot-graphite: var(--color-coyot-graphite);
+  --coyot-white: var(--color-coyot-white);
+  --coyot-gray: var(--color-coyot-gray);
+  --coyot-gray-dark: var(--color-coyot-gray-dark);
+  --coyot-red: var(--color-coyot-red);
+  /* Fixed header height, for anchor offsets. */
+  --header-h: 4.5rem;
+}
+
+/* Chamfer: top-left and bottom-right corners cut at 45°, echoing the octagon
+   of the symbol. No border-radius anywhere. */
+@utility chamfer {
+  --ch: 1.25rem;
+  clip-path: polygon(var(--ch) 0, 100% 0, 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, 0 100%, 0 var(--ch));
+}
+@utility chamfer-sm {
+  --ch: 0.625rem;
+  clip-path: polygon(var(--ch) 0, 100% 0, 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, 0 100%, 0 var(--ch));
+}
+/* All four corners: the octagon itself (badges, step numbers). */
+@utility chamfer-oct {
+  --ch: 28%;
+  clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+}
+
+/* Diagonal section edges, like vinyl cut lines (used 3× on the page). */
+@utility cut-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 4rem)), 0 100%);
+}
+@utility cut-both {
+  clip-path: polygon(0 var(--cut, 4rem), 100% 0, 100% calc(100% - var(--cut, 4rem)), 0 100%);
+}
+
+/* Short uppercase labels ("POLARIZADO · ENVELOPAMIENTO"). */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-h);
+  }
+
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
   /* Tailwind v4 removed the default pointer cursor on buttons. */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
+
+  /* Visible focus: red outline (3:1+ against black, graphite and white). */
+  :focus-visible {
+    outline: 2px solid var(--color-coyot-red);
+    outline-offset: 3px;
+  }
+
+  /* clip-path also clips the outline: draw it inside chamfered elements. */
+  .chamfer:focus-visible,
+  .chamfer-sm:focus-visible {
+    outline-offset: -5px;
+  }
+}
+
+/* Subtle fade/slide on entering the viewport. Pure CSS (scroll-driven
+   animations), so content is always in the HTML and visible without JS or in
+   browsers without support. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {

@@ -1,36 +1,89 @@
-import Link from 'next/link';
+import { MapPin } from 'lucide-react';
+import { ButtonLink, WhatsAppButton } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { HeroSlides, type HeroImage } from './HeroSlides';
+import { Icon, WhatsAppIcon } from '@/components/ui/icons';
+import { Todo } from '@/components/ui/Todo';
+import type { HeroContent } from '@/data/content';
+import { HeroSlides } from './HeroSlides';
 
-// Neutral starting point: holds the page's only <h1>. Redesign freely, keep
-// the props (they are the contract with the TuPanel `hero` paragraph).
-export type HeroProps = {
-  title: string;
-  subtitle: string;
-  cta: { label: string; href: string };
-  /** One or more photos; several rotate every ~5.5s. */
-  images: HeroImage[];
+export type HeroProps = HeroContent & {
+  whatsappHref: string;
+  yearsInBusiness: number | null;
+  warranty: string | null;
+  addressShort: string;
 };
 
-export function Hero({ title, subtitle, cta, images }: HeroProps) {
+/** Holds the page's only <h1>. Dark (graphite, so the cut shows against the black section below), ~90vh on desktop, diagonal bottom edge (cut 1 of 3). */
+export function Hero({
+  eyebrow,
+  title,
+  subtitle,
+  primaryLabel,
+  secondaryLabel,
+  images,
+  whatsappHref,
+  yearsInBusiness,
+  warranty,
+  addressShort,
+}: HeroProps) {
   return (
-    <section className="py-12 md:py-20">
-      <Container className="grid items-center gap-10 md:grid-cols-2">
-        <div>
-          <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1>
-          <p className="mt-6 max-w-md text-xl opacity-80">{subtitle}</p>
-          <Link
-            href={cta.href}
-            className="mt-8 inline-flex rounded-md bg-brand-strong px-6 py-3 font-medium text-white transition hover:bg-brand-stronger"
-          >
-            {cta.label}
-          </Link>
+    <section
+      aria-labelledby="hero-title"
+      className="cut-bottom relative isolate flex min-h-[min(88svh,48rem)] items-center overflow-hidden bg-coyot-graphite pb-24 pt-[calc(var(--header-h)+3rem)] [--cut:3rem] md:min-h-[min(90vh,58rem)] md:[--cut:6rem]"
+    >
+      {images.length > 0 && (
+        <div className="absolute inset-0 -z-20">
+          <HeroSlides images={images} sizes="100vw" />
+          {/* 55% black overlay keeps the text AA over any photo. */}
+          <div className="absolute inset-0 bg-coyot-black/55" />
         </div>
-        {images.length > 0 && (
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-            <HeroSlides images={images} />
+      )}
+
+      {/* Graphic: octagon outline (echo of the symbol) + one red vinyl stripe.
+          TODO: swap the octagon for the real symbol (public/brand/) at low opacity. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="chamfer-oct absolute -right-24 top-1/2 size-[34rem] -translate-y-1/2 bg-coyot-white/[0.04] md:right-[6%] md:size-[40rem]">
+          <div className="chamfer-oct absolute inset-10 bg-coyot-graphite" />
+        </div>
+        <div className="absolute -right-10 bottom-12 h-3 w-[55%] -skew-x-[15deg] bg-coyot-red md:bottom-36" />
+      </div>
+
+      <Container>
+        <div className="max-w-3xl">
+          <p className="eyebrow text-coyot-white">
+            <span aria-hidden="true" className="h-0.5 w-10 bg-coyot-red" />
+            {eyebrow}
+          </p>
+          <h1
+            id="hero-title"
+            className="mt-6 font-display text-[2.6rem] font-bold uppercase leading-[1.02] tracking-tight text-coyot-white sm:text-6xl lg:text-7xl"
+          >
+            {title}
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-coyot-white/85 sm:text-xl">{subtitle}</p>
+
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+            <WhatsAppButton href={whatsappHref} location="hero" label={primaryLabel}>
+              <WhatsAppIcon className="size-5" />
+              {primaryLabel}
+            </WhatsAppButton>
+            <ButtonLink href="#trabajos" variant="outline">
+              {secondaryLabel}
+            </ButtonLink>
           </div>
-        )}
+
+          <ul className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-coyot-white/85">
+            <li>{yearsInBusiness ? `+${yearsInBusiness} años en el mercado` : <Todo>+X años en el mercado</Todo>}</li>
+            <li className="flex items-center gap-2">
+              <Icon name="badge-check" className="size-4 text-coyot-red" />
+              {warranty ?? <Todo>Garantía: plazo a confirmar</Todo>}
+            </li>
+            <li className="flex items-center gap-2">
+              <MapPin className="size-4 text-coyot-red" strokeWidth={1.75} aria-hidden="true" />
+              {addressShort}
+            </li>
+          </ul>
+        </div>
       </Container>
     </section>
   );

@@ -9,7 +9,7 @@
 // - JSON-LD only states what is visible on the page (e.g. no price in `offers`
 //   if the page shows "Consultar precio").
 import type { Metadata } from 'next';
-import { site } from '@/data/site';
+import { site, staticContact, type Contact } from '@/data/site';
 
 export const SITE_URL = site.url;
 export const LOCALE = site.seo.locale;
@@ -73,9 +73,12 @@ export function buildMetadata({ path, title, description, image, imageAlt, type 
 // JSON-LD builders (render with <JsonLd data={...} />)
 // ---------------------------------------------------------------------------
 
-/** Site-wide graph: the business (LocalBusiness subtype) + the website. Rendered in the root layout. */
-export function siteJsonLd() {
-  const sameAs = Object.values(site.social).filter((u): u is string => Boolean(u));
+/**
+ * Site-wide graph: the business (LocalBusiness subtype) + the website.
+ * Rendered in the root layout from getContact() (TuPanel, falling back to data/site.ts).
+ */
+export function siteJsonLd(contact: Contact = staticContact) {
+  const sameAs = Object.values(contact.social).filter((u): u is string => Boolean(u));
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -88,7 +91,7 @@ export function siteJsonLd() {
         logo: absoluteUrl('/logo.png'),
         image: absoluteUrl(DEFAULT_OG_IMAGE.url),
         description: DEFAULT_DESCRIPTION,
-        telephone: site.phoneE164,
+        telephone: contact.phoneE164,
         address: {
           '@type': 'PostalAddress',
           streetAddress: site.streetAddress,
@@ -100,7 +103,10 @@ export function siteJsonLd() {
           { '@type': 'City', name: site.city },
           { '@type': 'AdministrativeArea', name: site.region },
         ],
-        // TODO: openingHoursSpecification once the client confirms hours (site.hours)
+        hasMap: contact.directionsUrl,
+        ...(contact.geo ? { geo: { '@type': 'GeoCoordinates', latitude: contact.geo.lat, longitude: contact.geo.lng } } : {}),
+        // TODO: confirm hours with the client (site.openingHours, e.g. "Mo-Fr 08:00-18:00").
+        ...(contact.openingHours.length ? { openingHours: contact.openingHours } : {}),
         ...(sameAs.length ? { sameAs } : {}),
       },
       {

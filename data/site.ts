@@ -1,52 +1,111 @@
 // Global site data: the only file with business facts. lib/seo.ts, the layout
-// and the JSON-LD read from here. Later most of it comes from TuPanel
-// (`client` in GET /api/site). Every 'TODO' must be filled before launch.
+// and the JSON-LD read from here. TuPanel (`client` in GET /api/site) can
+// override the contact fields: see getContact() in lib/cms.ts and DRUPAL.md.
+// Every 'TODO' must be filled before launch.
 
 export const site = {
-  name: 'TODO Nombre',
-  /** Short complement shown next to the name ("Equipamientos", "Estudio Jurídico"…). */
-  tagline: 'TODO',
-  /** Production domain, https, no trailing slash. */
-  url: 'https://TODO.com.py',
-  phoneDisplay: '+595 TODO',
-  phoneE164: '+595TODO',
-  whatsapp: 'https://wa.me/595TODO',
+  name: 'Coyot Films',
+  /** Short complement shown next to the name. */
+  tagline: 'Polarizado y Envelopamiento',
+  /** Production domain, https, no trailing slash. TODO: confirm the real domain. */
+  url: 'https://coyotfilms.com.py',
+  phoneDisplay: '+595 983 262 876',
+  phoneE164: '+595983262876',
+  /** wa.me number (digits only). */
+  whatsappNumber: '595983262876',
   /** Full address as shown on the page. */
-  address: 'TODO calle, Ciudad - Py',
+  address: 'Mariscal Estigarribia 1840 y Bernardino Caballero, Encarnación, Paraguay',
+  /** Short version for the hero proof line. */
+  addressShort: 'Mcal. Estigarribia 1840, Encarnación',
   /** Schema.org PostalAddress parts. */
-  streetAddress: 'TODO calle',
-  city: 'TODO Ciudad',
-  region: 'TODO Departamento',
+  streetAddress: 'Mariscal Estigarribia 1840 y Bernardino Caballero',
+  city: 'Encarnación',
+  region: 'Itapúa',
   country: 'PY',
-  /** Text query for the Google Maps embed / link. */
-  mapsQuery: 'TODO calle, Ciudad, Paraguay',
+  /** Text query for the Google Maps embed / "Cómo llegar" link. */
+  mapsQuery: 'Mariscal Estigarribia 1840 y Bernardino Caballero, Encarnación, Paraguay',
+  /** TODO: coordinates (JSON-LD `geo`). */
+  geo: null as { lat: number; lng: number } | null,
   social: {
+    /** TODO */
     facebook: null as string | null,
+    /** TODO */
     instagram: null as string | null,
   },
-  /** Opening hours as shown on the page; hidden while null. */
+  /** TODO: opening hours as shown on the page; a TODO marker is shown while null. */
   hours: null as string | null,
+  /** TODO: Schema.org openingHours, e.g. ["Mo-Fr 08:00-18:00", "Sa 08:00-12:00"]. */
+  openingHours: [] as string[],
+  /** TODO: years in business ("+X años en el mercado"). */
+  yearsInBusiness: null as number | null,
+  /** TODO: warranty text (e.g. "Garantía de X años en polarizado"). */
+  warranty: null as string | null,
 
   seo: {
     /** Home <title>, 50–60 chars, brand included. */
-    defaultTitle: 'TODO Nombre | Qué hace en Ciudad',
+    defaultTitle: 'Coyot Films | Polarizado y Envelopamiento en Encarnación',
     /** Home meta description, 140–160 chars. */
-    defaultDescription: 'TODO',
-    /** Most specific Schema.org LocalBusiness subtype (AutoPartsStore, LegalService, Restaurant…). */
-    businessType: 'LocalBusiness',
+    defaultDescription:
+      'Polarizado de vidrios y envelopamiento automotivo en Encarnación: privacidad, menos calor y protección UV para tu auto. Pedí tu presupuesto por WhatsApp.',
+    /** Most specific Schema.org LocalBusiness subtype. */
+    businessType: 'AutoRepair',
     /** BCP 47 for <html lang> / inLanguage, and the Open Graph locale. */
     lang: 'es-PY',
     locale: 'es_PY',
-    /** 1200×630 in public/. */
-    ogImage: { url: '/og-image.jpg', width: 1200, height: 630, alt: 'TODO Nombre — qué hace en Ciudad' },
+    /** 1200×630 in public/. TODO: replace the temporary one with photo + negative logo. */
+    ogImage: {
+      url: '/og-image.jpg',
+      width: 1200,
+      height: 630,
+      alt: 'Coyot Films: polarizado y envelopamiento automotivo en Encarnación',
+    },
   },
 };
 
-export const menuItems = [
-  { label: 'Inicio', href: '/' },
-  { label: 'Contacto', href: '/contacto' },
-] as const;
+/** Contact facts the page renders: site.ts values, overridable from TuPanel (getContact). */
+export type Contact = {
+  phoneDisplay: string;
+  phoneE164: string;
+  whatsappNumber: string;
+  whatsappMessage: string;
+  address: string;
+  addressShort: string;
+  mapsQuery: string;
+  /** "Cómo llegar" link. */
+  directionsUrl: string;
+  geo: { lat: number; lng: number } | null;
+  hours: string | null;
+  openingHours: string[];
+  social: { facebook: string | null; instagram: string | null };
+  yearsInBusiness: number | null;
+  warranty: string | null;
+};
 
-export function whatsappLink(message?: string) {
-  return message ? `${site.whatsapp}?text=${encodeURIComponent(message)}` : site.whatsapp;
+export function directionsUrl(query: string) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
 }
+
+export const staticContact: Contact = {
+  phoneDisplay: site.phoneDisplay,
+  phoneE164: site.phoneE164,
+  whatsappNumber: site.whatsappNumber,
+  whatsappMessage: 'Hola Coyot Films, quiero pedir un presupuesto. Mi auto es: ',
+  address: site.address,
+  addressShort: site.addressShort,
+  mapsQuery: site.mapsQuery,
+  directionsUrl: directionsUrl(site.mapsQuery),
+  geo: site.geo,
+  hours: site.hours,
+  openingHours: site.openingHours,
+  social: site.social,
+  yearsInBusiness: site.yearsInBusiness,
+  warranty: site.warranty,
+};
+
+/** Landing anchors (single page). */
+export const menuItems = [
+  { label: 'Servicios', href: '#servicios' },
+  { label: 'Trabajos', href: '#trabajos' },
+  { label: 'Cómo funciona', href: '#como-funciona' },
+  { label: 'Ubicación', href: '#ubicacion' },
+] as const;

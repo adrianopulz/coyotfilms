@@ -5,8 +5,12 @@
 import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { getSiteData } from '@adrianopulz/next-cms-core/server';
-import type { HeroProps } from '@/components/sections/Hero';
-import { hero as staticHero } from '@/data/content';
+import { ICON_NAMES, type IconName } from '@/components/ui/icons';
+import * as fallback from '@/data/content';
+import type { Benefit, Faq, HeroContent, Img, Section, Service, Step, Work } from '@/data/content';
+import { directionsUrl, staticContact, type Contact } from '@/data/site';
+import { normalize } from '@/lib/format';
+import { WA_MESSAGES } from '@/lib/whatsapp';
 
 // ---------------------------------------------------------------------------
 // Raw API types (GET /api/site)
@@ -23,12 +27,21 @@ export type CmsCard = {
   text?: string | null;
   link?: CmsLink | null;
   image?: CmsImage | null;
+  /** Optional (works): [before, after] for the comparison slider. */
+  images?: CmsImage[] | null;
 };
 
 export type CmsComponent =
   | {
       type: 'hero';
-      data: { title?: string; subtitle?: string; link?: CmsLink; images?: CmsImage[] };
+      data: {
+        /** Optional new field (see DRUPAL.md). */
+        eyebrow?: string;
+        title?: string;
+        subtitle?: string;
+        link?: CmsLink;
+        images?: CmsImage[];
+      };
     }
   | {
       type: 'cards';
@@ -42,7 +55,13 @@ export type CmsComponent =
     }
   | { type: string; data: Record<string, unknown> };
 
-export type CmsPage = { title: string; slug: string | null; components: CmsComponent[] };
+export type CmsPage = {
+  title: string;
+  slug: string | null;
+  /** Metatag values (optional, see DRUPAL.md). */
+  seo?: { title?: string | null; description?: string | null } | null;
+  components: CmsComponent[];
+};
 
 export type CmsSite = {
   client: {
@@ -53,10 +72,26 @@ export type CmsSite = {
     instagram?: string;
     /** Full number, e.g. "595975622211". */
     whatsapp?: string;
+    // Optional fields proposed for this site (DRUPAL.md). Missing = site.ts value.
+    whatsapp_message?: string | null;
+    address?: string | null;
+    address_short?: string | null;
+    hours?: string | null;
+    maps_url?: string | null;
+    latitude?: number | string | null;
+    longitude?: number | string | null;
+    years_in_business?: number | string | null;
+    warranty?: string | null;
   };
   /** Keyed by page slug ("home", …). */
   pages: Record<string, CmsPage>;
 };
+
+/**
+ * Content language. TuPanel serves `es`; a second language (pt-br) would be a
+ * separate endpoint/langcode passed to getSiteData. Not implemented yet.
+ */
+export const CMS_LANG = 'es';
 
 /** Tag sent by TuPanel to /api/invalidate-cache when content changes. */
 export const SITE_DATA_TAG = 'site-data';
@@ -131,20 +166,146 @@ export function toImage(img: CmsImage, fallbackAlt: string) {
   return { src: url, alt: alt || fallbackAlt };
 }
 
+/** Rich text → list items (<li>) as plain text. */
+export function htmlListItems(html: string | null | undefined) {
+  if (!html) return [];
+  return [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => htmlToText(m[1])).filter((t): t is string => !!t);
+}
+
+/** Rich text without its lists → plain text (the intro before the bullets). */
+export function htmlWithoutLists(html: string | null | undefined) {
+  return htmlToText(html?.replace(/<(ul|ol)[^>]*>[\s\S]*?<\/\1>/gi, ''));
+}
+
+function toNumber(v: number | string | null | undefined) {
+  const n = typeof v === 'string' ? Number(v.replace(',', '.')) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? n : null;
+}
+
+function toIcon(name: string | null | undefined, fallbackIcon: IconName): IconName {
+  return (ICON_NAMES as readonly string[]).includes(name ?? '') ? (name as IconName) : fallbackIcon;
+}
+
+/** `cards` paragraph of the home page, by variation. */
+async function homeCards(variation: string) {
+  const cms = await getCmsSite();
+  return findComponent(cms?.pages.home, 'cards', variation)?.data;
+}
+
+/** Section heading/intro from the paragraph, items mapped; no items = static section. */
+function toSection<T>(
+  data: Awaited<ReturnType<typeof homeCards>>,
+  staticSection: Section<T>,
+  map: (card: CmsCard, index: number) => T | null,
+): Section<T> {
+  const items = (data?.cards ?? []).map(map).filter((i): i is T => i !== null);
+  if (!items.length) return staticSection;
+  return { heading: data?.title || staticSection.heading, intro: htmlToText(data?.text) ?? staticSection.intro, items };
+}
+
 // ---------------------------------------------------------------------------
 // Section getters → local contract types (one per integrated section)
 // ---------------------------------------------------------------------------
 
+/** Contact facts: TuPanel `client` fields override data/site.ts one by one. */
+export async function getContact(): Promise<Contact> {
+  const c = (await getCmsSite())?.client;
+  if (!c) return staticContact;
+  const s = staticContact;
+  const lat = toNumber(c.latitude);
+  const lng = toNumber(c.longitude);
+  const digits = c.whatsapp?.replace(/\D/g, '');
+  return {
+    ...s,
+    whatsappNumber: digits || s.whatsappNumber,
+    whatsappMessage: c.whatsapp_message || s.whatsappMessage,
+    address: c.address || s.address,
+    addressShort: c.address_short || s.addressShort,
+    mapsQuery: c.address || s.mapsQuery,
+    directionsUrl: c.maps_url || (c.address ? directionsUrl(c.address) : s.directionsUrl),
+    geo: lat !== null && lng !== null ? { lat, lng } : s.geo,
+    hours: c.hours || s.hours,
+    social: { facebook: c.facebook || s.social.facebook, instagram: c.instagram || s.social.instagram },
+    yearsInBusiness: toNumber(c.years_in_business) ?? s.yearsInBusiness,
+    warranty: c.warranty || s.warranty,
+  };
+}
+
+/** Home SEO (Metatag fields on the home node). */
+export async function getHomeSeo() {
+  const seo = (await getCmsSite())?.pages.home?.seo;
+  return { title: seo?.title || undefined, description: seo?.description || undefined };
+}
+
 /** Home hero: TuPanel fields override the static ones; the rest stays static. */
-export async function getHomeHero(): Promise<HeroProps> {
+export async function getHomeHero(): Promise<HeroContent> {
   const cms = await getCmsSite();
   const data = findComponent(cms?.pages.home, 'hero')?.data;
-  if (!data) return staticHero;
+  const s = fallback.hero;
+  if (!data) return s;
   return {
-    ...staticHero,
-    title: data.title || staticHero.title,
-    subtitle: data.subtitle || staticHero.subtitle,
-    cta: data.link?.url ? { href: data.link.url, label: data.link.text || staticHero.cta.label } : staticHero.cta,
-    images: data.images?.length ? data.images.map((img) => toImage(img, staticHero.title)) : staticHero.images,
+    eyebrow: data.eyebrow || s.eyebrow,
+    title: data.title || s.title,
+    subtitle: data.subtitle || s.subtitle,
+    primaryLabel: data.link?.text || s.primaryLabel,
+    secondaryLabel: s.secondaryLabel,
+    images: data.images?.length ? data.images.map((img) => toImage(img, s.title)) : s.images,
   };
+}
+
+/**
+ * `cards` / `services`: title, subtitle = icon key, text = summary <p> + <ul>
+ * of benefits, link.text = prefilled WhatsApp message (optional).
+ */
+export async function getServices(): Promise<Section<Service>> {
+  return toSection(await homeCards('services'), fallback.services, (card, i) => {
+    if (!card.title) return null;
+    return {
+      id: normalize(card.title).replace(/[^a-z0-9]+/g, '-'),
+      title: card.title,
+      icon: toIcon(card.subtitle, i % 2 ? 'layers' : 'sun-dim'),
+      summary: htmlWithoutLists(card.text) ?? '',
+      benefits: htmlListItems(card.text),
+      whatsappMessage: card.link?.text || WA_MESSAGES.service(card.title),
+    };
+  });
+}
+
+/** `cards` / `benefits`: title, subtitle = icon key. */
+export async function getBenefits(): Promise<Section<Benefit>> {
+  return toSection(await homeCards('benefits'), fallback.benefits, (card) =>
+    card.title ? { title: card.title, icon: toIcon(card.subtitle, 'shield-check') } : null,
+  );
+}
+
+/** `cards` / `works`: title = car model, subtitle = service, image (or images = [before, after]). */
+export async function getWorks(): Promise<Section<Work>> {
+  return toSection(await homeCards('works'), fallback.works, (card) => {
+    const alt = [card.title, card.subtitle].filter(Boolean).join(' · ');
+    const pair = card.images?.length === 2 ? card.images : null;
+    const main = pair ? pair[1] : card.image;
+    if (!main) return null;
+    const image: Img = toImage(main, alt);
+    return {
+      title: card.title ?? '',
+      service: card.subtitle ?? '',
+      image,
+      ...(pair ? { before: toImage(pair[0], `${alt} (antes)`) } : {}),
+    };
+  });
+}
+
+/** `cards` / `steps`: title, text (optional). */
+export async function getSteps(): Promise<Section<Step>> {
+  return toSection(await homeCards('steps'), fallback.steps, (card) =>
+    card.title ? { title: card.title, text: htmlToText(card.text) } : null,
+  );
+}
+
+/** `cards` / `faq`: title = question, text = answer. */
+export async function getFaqs(): Promise<Section<Faq>> {
+  return toSection(await homeCards('faq'), fallback.faqs, (card) => {
+    const answer = htmlToText(card.text);
+    return card.title && answer ? { question: card.title, answer } : null;
+  });
 }

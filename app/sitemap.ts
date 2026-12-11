@@ -6,7 +6,7 @@ import { absoluteUrl } from '@/lib/seo';
 // Fixed date for static pages: a `new Date()` here would change on every build
 // and Google stops trusting <lastmod>. Bump it when page content really changes.
 // With TuPanel, use each node's / product's `changed` date instead.
-const STATIC_LAST_MODIFIED = 'YYYY-MM-DD';
+const STATIC_LAST_MODIFIED = '2026-12-11';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   'use cache';

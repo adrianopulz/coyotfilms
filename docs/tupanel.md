@@ -92,7 +92,16 @@ Implementações de referência: `lib/cms.ts` do Mundo Car (`getHomeFeaturedServ
 
 | Seção | Paragraph | Campos usados | Continua estático |
 |---|---|---|---|
-| Hero da Home | `hero` | `title`, `subtitle`, `link`, `images` | – |
+| Contato (global) | `client` | `whatsapp`, `facebook`, `instagram` + campos novos de DRUPAL.md | o que vier vazio (data/site.ts) |
+| Hero da Home | `hero` | `eyebrow`, `title`, `subtitle`, `link.text`, `images` | CTA secundário |
+| Servicios | `cards` / `services` | ver DRUPAL.md | – |
+| Beneficios | `cards` / `benefits` | `title`, `subtitle` (ícone) | – |
+| Trabajos | `cards` / `works` | `title`, `subtitle`, `image`, `images` | – |
+| Cómo funciona | `cards` / `steps` | `title`, `text` | – |
+| FAQ | `cards` / `faq` | `title`, `text` | – |
+| CTA final | – | – | todo (data/content.ts) |
+
+Getters prontos em `lib/cms.ts`, mas **ainda não testados contra o TuPanel real**: só com um mock local.
 
 ## Problemas encontrados na API (corrigir no TuPanel)
 
